@@ -1,0 +1,31 @@
+# Database và Redis cho môi trường dev trên máy cá nhân.
+# Mật khẩu dưới đây chỉ dùng ở local, cổng chỉ mở cho localhost.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: tlu
+      POSTGRES_PASSWORD: tlu
+      POSTGRES_DB: tlu
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tlu -d tlu"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_data:
